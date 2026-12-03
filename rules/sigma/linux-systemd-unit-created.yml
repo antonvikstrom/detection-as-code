@@ -1,0 +1,40 @@
+title: New Systemd Service or Timer in /etc/systemd/system
+id: 2cbddf05-0efd-45af-a4a6-c6528cacf2e2
+status: experimental
+description: >
+  Detects a new or changed systemd unit file (.service or .timer) in
+  /etc/systemd/system, a common Linux persistence spot. In the Unit 42
+  CL-UNK-1211 campaign (2025-2026), SysGoRAT persisted by writing
+  /etc/systemd/system/sys-update.service. Based on Elastic Agent's File
+  Integrity Monitoring (fim.event). FIM via fsnotify does not record which
+  process wrote the file; pair with auditd process events to see who did it.
+references:
+  - https://unit42.paloaltonetworks.com/ai-campaign-targets-linux-infrastructure/
+author: Anton Vikstrom
+date: 2026-12-03
+modified: 2026-12-03
+mitre_attack:
+  - T1543.002
+  - T1053.006
+logsource:
+  product: linux
+  service: file_integrity
+detection:
+  selection:
+    event.dataset: fim.event
+    event.action:
+      - created
+      - updated
+    file.path|startswith: /etc/systemd/system/
+    file.extension:
+      - service
+      - timer
+  condition: selection
+falsepositives:
+  - Admins creating or editing unit files by hand
+  - Software installers that drop units in /etc/systemd/system
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1543.002
+  - attack.t1053.006
