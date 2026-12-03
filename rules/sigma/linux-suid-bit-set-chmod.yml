@@ -1,0 +1,38 @@
+title: SUID or SGID Bit Set via chmod
+id: 4c21037c-3399-4151-9580-18a5b124c0cb
+status: experimental
+description: >
+  Detects chmod setting the SUID/SGID bit, as in the Unit 42 CL-UNK-1211
+  campaign (2025-2026), where the attacker made a SUID copy of bash
+  (chmod u+s) as a root backdoor. Written for Elastic Agent's Auditd Manager
+  integration (ECS fields). Matches on process.name, not a full path,
+  because Ubuntu 26.04 ships Rust coreutils at /usr/lib/cargo/bin/coreutils/.
+references:
+  - https://unit42.paloaltonetworks.com/ai-campaign-targets-linux-infrastructure/
+author: Anton Vikstrom
+date: 2026-12-03
+modified: 2026-12-03
+mitre_attack:
+  - T1548.001
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection_proc:
+    process.name: chmod
+  selection_symbolic:
+    process.args|contains: '+s'
+  selection_numeric:
+    process.args:
+      - '4755'
+      - '4750'
+      - '4777'
+      - '6755'
+      - '2755'
+  condition: selection_proc and (selection_symbolic or selection_numeric)
+falsepositives:
+  - Admins or package installs setting SUID on legitimate binaries
+level: high
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.001
