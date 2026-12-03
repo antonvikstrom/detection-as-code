@@ -1,0 +1,39 @@
+title: SSH authorized_keys File Created or Modified
+id: 39437240-b070-44e1-9b74-4aa977c8538e
+status: experimental
+description: >
+  Detects creation or modification of an SSH authorized_keys file, a common
+  way to keep access after a compromise. In the Unit 42 CL-UNK-1211 campaign
+  (2025-2026) the attacker injected their own public key into
+  authorized_keys, and Velvet Ant (Sygnia, 2026) used authorized_keys as one
+  of three persistence layers. Based on Elastic Agent's File Integrity
+  Monitoring; FIM can't use wildcards, so each user's .ssh folder must be
+  listed in the integration's paths.
+references:
+  - https://unit42.paloaltonetworks.com/ai-campaign-targets-linux-infrastructure/
+  - https://thehackernews.com/2026/06/china-linked-hackers-backdoored-linux.html
+author: Anton Vikstrom
+date: 2026-12-03
+modified: 2026-12-03
+mitre_attack:
+  - T1098.004
+logsource:
+  product: linux
+  service: file_integrity
+detection:
+  selection:
+    event.dataset: fim.event
+    event.action:
+      - created
+      - updated
+    file.path|endswith:
+      - /.ssh/authorized_keys
+      - /.ssh/authorized_keys2
+  condition: selection
+falsepositives:
+  - Users or admins adding their own SSH keys
+  - Configuration management (Ansible, cloud-init) deploying keys
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1098.004
